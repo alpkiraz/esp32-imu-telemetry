@@ -16,9 +16,14 @@ target_include_directories(telemetry PUBLIC include)
 add_executable(test_protocol tests/test_protocol.cpp)
 target_link_libraries(test_protocol PRIVATE telemetry)
 
+# Prints N encoded IMU frames as hex; Python checks its own encoder against it.
+add_executable(make_stream tools/make_stream.cpp)
+target_link_libraries(make_stream PRIVATE telemetry)
+
 # On Windows with MinGW, bundle the C++ runtime so the .exe runs anywhere.
 if(MINGW)
     target_link_options(test_protocol PRIVATE -static)
+    target_link_options(make_stream PRIVATE -static)
 endif()
 
 enable_testing()
