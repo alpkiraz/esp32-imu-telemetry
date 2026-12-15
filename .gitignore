@@ -1,0 +1,8 @@
+build/
+protocol/build/
+.vscode/
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+.pio/
