@@ -1,0 +1,11 @@
+{
+  "name": "telemetry-protocol",
+  "version": "0.1.0",
+  "description": "Telemetry frame protocol with CRC-16, shared by the ESP32 firmware and the PC tests.",
+  "frameworks": "*",
+  "platforms": "*",
+  "build": {
+    "srcDir": "src",
+    "includeDir": "include"
+  }
+}
