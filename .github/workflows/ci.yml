@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  protocol-and-pc:
+    name: C++ protocol + Python parser
+    runs-on: ubuntu-latest
+    env:
+      CI: "1"   # the C++/Python cross-check fails instead of skipping if make_stream is missing
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build C++ protocol
+        run: |
+          cmake -S protocol -B protocol/build -DCMAKE_BUILD_TYPE=Release
+          cmake --build protocol/build
+
+      - name: C++ tests
+        run: ctest --test-dir protocol/build --output-on-failure
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Python tests
+        run: |
+          pip install -r requirements.txt
+          python -m pytest -v
+
+  firmware:
+    name: ESP32 firmware build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ hashFiles('firmware/platformio.ini') }}
+
+      - name: Build firmware
+        run: |
+          pip install platformio
+          pio run -d firmware
