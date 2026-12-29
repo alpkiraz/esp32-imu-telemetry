@@ -36,7 +36,7 @@ void sensor_task(void*) {
     for (;;) {
         // Sleeps until exactly 10 ms after the previous wake-up, so time spent
         // reading the sensor does not add up into drift (unlike vTaskDelay).
-        vTaskDelayUntil(&last_wake, pdMS_TO_TICKS(SAMPLE_PERIOD_MS));   // BOŞLUK 1
+        vTaskDelayUntil(&last_wake, pdMS_TO_TICKS(SAMPLE_PERIOD_MS));
 
         MpuRaw r;
         if (!mpu_read(r)) {
@@ -45,14 +45,14 @@ void sensor_task(void*) {
         }
 
         ImuSample s;
-        s.t_us = micros();   // BOŞLUK 2
+        s.t_us = micros();
         for (int i = 0; i < 3; ++i) {
             s.accel[i] = r.accel[i];
             s.gyro[i] = r.gyro[i];
         }
 
         // Timeout 0: never wait. A full queue costs one sample, not the timing.
-        if (xQueueSend(sample_queue, &s, 0) != pdTRUE) ++queue_drops;   // BOŞLUK 3
+        if (xQueueSend(sample_queue, &s, 0) != pdTRUE) ++queue_drops;
     }
 }
 
@@ -69,11 +69,11 @@ void sender_task(void*) {
     for (;;) {
         ImuSample s;
         // Waits up to 100 ms for a sample, then checks whether a status frame is due.
-        if (xQueueReceive(sample_queue, &s, pdMS_TO_TICKS(100)) == pdTRUE) {   // BOŞLUK 4
+        if (xQueueReceive(sample_queue, &s, pdMS_TO_TICKS(100)) == pdTRUE) {
             pack_imu(s, payload);
-            const std::size_t n = encode_frame(MSG_IMU, seq++ , payload, sizeof payload,   // BOŞLUK 5
+            const std::size_t n = encode_frame(MSG_IMU, seq++ , payload, sizeof payload,
                                                frame, sizeof frame);
-            Serial.write(frame, n);   // BOŞLUK 6
+            Serial.write(frame, n);
         }
 
         if (static_cast<int32_t>(millis() - next_status_ms) >= 0) {
@@ -96,10 +96,10 @@ void setup() {
     while (!mpu_begin(SDA_PIN, SCL_PIN)) delay(1000);
     Serial.println("esp32-telemetri: akis basliyor");
 
-    sample_queue = xQueueCreate(QUEUE_LENGTH, sizeof(ImuSample));   // BOŞLUK 7
+    sample_queue = xQueueCreate(QUEUE_LENGTH, sizeof(ImuSample));
 
     // Core 1 is where the Arduino loop runs; the WiFi stack (unused here) lives on core 0.
-    xTaskCreatePinnedToCore(sensor_task, "sensor", 4096, nullptr, 3, nullptr, 1);   // BOŞLUK 8
+    xTaskCreatePinnedToCore(sensor_task, "sensor", 4096, nullptr, 3, nullptr, 1);
     xTaskCreatePinnedToCore(sender_task, "sender", 4096, nullptr, 2, nullptr, 1);
 }
 

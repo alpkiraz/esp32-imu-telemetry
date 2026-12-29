@@ -38,7 +38,7 @@ bool read_regs(uint8_t reg, uint8_t* buf, size_t n) {
 // The MPU6050 sends the HIGH byte first (big-endian),
 // the opposite of our telemetry frames (little-endian).
 int16_t be16(const uint8_t* p) {
-    return static_cast<int16_t>((p[0] << 8) | p[1]);   // BOŞLUK 1
+    return static_cast<int16_t>((p[0] << 8) | p[1]);
 }
 
 }  // namespace
@@ -52,7 +52,7 @@ bool mpu_begin(int sda_pin, int scl_pin) {
     chip_id = who;
 
     // The sensor powers up asleep. Writing 0 clears the SLEEP bit (bit 6).
-    if (!write_reg(REG_PWR_MGMT_1, 0x00)) return false;   // BOŞLUK 2
+    if (!write_reg(REG_PWR_MGMT_1, 0x00)) return false;
     delay(100);
 
     write_reg(REG_ACCEL_CONFIG, 0x00);   // +-2 g
@@ -75,14 +75,14 @@ float mpu_temp_c(int16_t raw) {
 bool mpu_read(MpuRaw& out) {
     // 14 bytes: AX AY AZ TEMP GX GY GZ, two bytes each, high byte first.
     uint8_t buf[14];
-    if (!read_regs(REG_ACCEL_XOUT_H, buf, 14)) return false;   // BOŞLUK 3
+    if (!read_regs(REG_ACCEL_XOUT_H, buf, 14)) return false;
 
     out.accel[0] = be16(buf + 0);
-    out.accel[1] = be16(buf + 2);   // BOŞLUK 4
-    out.accel[2] = be16(buf + 4);   // BOŞLUK 5
+    out.accel[1] = be16(buf + 2);
+    out.accel[2] = be16(buf + 4);
     out.temp = be16(buf + 6);
-    out.gyro[0] = be16(buf + 8);    // BOŞLUK 6
-    out.gyro[1] = be16(buf + 10);    // BOŞLUK 7
-    out.gyro[2] = be16(buf + 12);    // BOŞLUK 8
+    out.gyro[0] = be16(buf + 8);
+    out.gyro[1] = be16(buf + 10);
+    out.gyro[2] = be16(buf + 12);
     return true;
 }
